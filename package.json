@@ -4,6 +4,13 @@
   "private": true,
   "description": "Local-first experimental Human–AI Operator Taxonomy explorer",
   "engines": {"node": ">=20"},
-  "scripts": {"test": "node --test tests/*.test.cjs", "demo": "node haot.cjs demo"},
+  "scripts": {
+    "test": "node --test tests/*.test.cjs",
+    "demo": "node haot.cjs demo",
+    "test:browser": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.52.0"
+  },
   "license": "MIT"
 }
