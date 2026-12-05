@@ -1,0 +1,22 @@
+✔ multi-session totals and turn-weighted candidate rate (4.20951ms)
+✔ persistence saturates at 10; overlapping delegation/refinement counted independently (1.411596ms)
+✔ assistant and system markers do not raise human proxy (0.271348ms)
+✔ exact evidence with UTF-16 offset, including emoji and case (0.886145ms)
+✔ manual status replaces candidate, per observed turn denominator stays unchanged (0.583959ms)
+✔ reject fabricated quoted evidence (0.408455ms)
+✔ no human turns yields null rates rather than zero (0.198539ms)
+✔ deliberate semantic counterexamples expose lexical limitation (0.38502ms)
+✔ all twelve exact canonical codes and no composite HAOT trait rank (0.382937ms)
+✔ CLI idempotent output and exact founding arithmetic (177.953936ms)
+✔ parser cap is UTF-16 code units, distinct from UTF-8 bytes (48.484989ms)
+✔ manual system-role annotation remains ledger-only, not counted as human or AI (0.316387ms)
+✔ exclusive output creation protects existing destination and symlink target (237.107877ms)
+✔ manual markup evidence is retained verbatim as data (engine only) (0.356497ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 592.460859

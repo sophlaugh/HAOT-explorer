@@ -1,0 +1,65 @@
+✔ taxonomy fixed, unique and nonhierarchical (2.020563ms)
+✔ founding sample exactly matches reported illustrative proxy (3.863359ms)
+✔ all markers can fire but same turn only once per label (0.39838ms)
+✔ human and assistant distinct; missing human denominator is null (0.323126ms)
+✔ no marker does not fabricate opportunity rate (0.326232ms)
+✔ review replaces candidate, requires exact evidence and reviewer (0.776529ms)
+✔ review may add missed labels; rejects duplicates (0.380043ms)
+✔ invalid JSON, IDs, version and role (0.421435ms)
+✔ active branch import excludes siblings and flags omissions (0.616879ms)
+✔ HTML is inert evidence; no script execution (0.440543ms)
+✔ browser and Node shared source and sample parity (4.996825ms)
+✔ CLI output and nonzero failure (175.026021ms)
+✔ all local page links exist (1.147849ms)
+✔ v1.0 dimensions stay fixed, ordered, and all screen independently (5.437168ms)
+✔ human and assistant marker counts remain separate (0.507264ms)
+✔ intervention scopes retain their five documented meanings (0.334053ms)
+✔ no human turns yields missing proxy values, not fabricated zeros (0.314554ms)
+✔ founding sample reproduces the example-marker proxy arithmetic (0.607114ms)
+✔ browser-loaded shared core and terminal CLI produce the same founding report (79.000716ms)
+✔ prototype-like JSON keys are treated as inert data (3.138867ms)
+✔ embedded prompt-injection text remains transcript text (1.658529ms)
+✔ cyclic and broken ChatGPT ancestry are rejected (1.44715ms)
+✖ oversized JSON is rejected by the parser limit (1.255651ms)
+✔ CLI refuses existing output without modifying its contents (82.585819ms)
+ℹ tests 24
+ℹ suites 0
+ℹ pass 23
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 296.309371
+
+✖ failing tests:
+
+test at tests/security.test.cjs:33:1
+✖ oversized JSON is rejected by the parser limit (1.255651ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /20 MiB/i. Input:
+  
+  'Error: Input must be JSON text under 20 Mi characters. Split larger exports into smaller files.'
+  
+      at TestContext.<anonymous> ([AUDIT_ROOT]/tests/security.test.cjs:34:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: Error: Input must be JSON text under 20 Mi characters. Split larger exports into smaller files.
+        at fail ([AUDIT_ROOT]/docs/core.js:27:32)
+        at Object.parse ([AUDIT_ROOT]/docs/core.js:29:58)
+        at [AUDIT_ROOT]/tests/security.test.cjs:34:26
+        at getActual (node:assert:611:5)
+        at strict.throws (node:assert:759:24)
+        at TestContext.<anonymous> ([AUDIT_ROOT]/tests/security.test.cjs:34:10)
+        at Test.runInAsyncScope (node:async_hooks:227:14)
+        at Test.run (node:internal/test_runner/test:1402:25)
+        at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+        at Test.postRun (node:internal/test_runner/test:1542:19),
+    expected: /20 MiB/i,
+    operator: 'throws',
+    diff: 'simple'
+  }

@@ -33,7 +33,7 @@ This is a targeted first-pass review, not a completed systematic review. The lin
 
 ### 01 INT — Intent formation
 - Zamfirescu-Pereira et al. (2023), *Why Johnny Can't Prompt: How Non-AI Experts Try (and Fail) to Design LLM Prompts*, CHI. [Author paper listing and free PDF](https://zamfi.net/) | [Free full text](https://rotmandigital.ca/wp-content/uploads/2024/09/Why-Johnny-Cant-Prompt.pdf). Empirical study of end-user prompting; supports measuring how users articulate and test intentions. Novice design-probe results are not representative of professional operators.
-- *Bridging the Gulf of Envisioning: Cognitive Challenges in Prompt Based Interactions with LLMs* (2024), CHI. [Free manuscript](https://arxiv.org/pdf/2309.14459). Separates capability, instruction and intentionality gaps. Distinguish evolving goals from failures to articulate stable goals.
+- *Bridging the Gulf of Envisioning: Cognitive Design Challenges in LLM Interfaces* (2024), CHI. [Free manuscript](https://arxiv.org/abs/2309.14459). Separates capability, instruction and intentionality gaps. Distinguish evolving goals from failures to articulate stable goals.
 - *AI as a co-creator and a design material: Transforming the design process* (2025), Design Studies. [Open article](https://doi.org/10.1016/j.destud.2025.101303). Connects problem definition, ideation and evaluation; domain-specific evidence.
 
 ### 02 ABS — Abstraction
@@ -46,7 +46,7 @@ This is a targeted first-pass review, not a completed systematic review. The lin
 - Madaan et al. (2023), *Self-Refine: Iterative Refinement with Self-Feedback*, NeurIPS. [Free manuscript](https://arxiv.org/abs/2303.17651) | [Code](https://github.com/madaan/self-refine). Establishes a computational refinement loop for machine behavior, not human skill. Distinguish iteration count from correction quality.
 
 ### 04 ERR — Error correction
-- Buçinca, Malaya & Gajos (2021), *To Trust or to Think: Cognitive Forcing Functions Can Reduce Overreliance on AI in AI-assisted Decision-making*. [Author-hosted full text](https://scholar.harvard.edu/files/zbucinca/files/bucinca2021trust.pdf). Tests interventions intended to reduce overreliance; highlights cognitive effort and opportunity for errors.
+- Buçinca, Malaya & Gajos (2021), *To Trust or to Think: Cognitive Forcing Functions Can Reduce Overreliance on AI in AI-assisted Decision-making*. [Author-hosted full text](https://arxiv.org/abs/2102.09692). Tests interventions intended to reduce overreliance; highlights cognitive effort and opportunity for errors.
 - Schemmer et al. (2023), *Appropriate Reliance on AI Advice: Conceptualization and the Effect of Explanations*. [Free manuscript](https://arxiv.org/abs/2302.02187). Distinguishes accepting correct advice and rejecting incorrect advice. Strong precedent for separate sensitivity and false-correction measures.
 
 ### 05 EPI — Epistemic verification
@@ -63,7 +63,7 @@ This is a targeted first-pass review, not a completed systematic review. The lin
 
 ### 08 XDT — Cross-domain transfer
 - *Fluid Transformers and Creative Analogies* (2023), cited under ABS. Operational precedent for structural analogy.
-- *Serendipity by Design: Evaluating the Impact of Cross-domain Mappings on Human and LLM Creativity* (2026). [Open preprint](https://arxiv.org/abs/2603.19087). Human and LLM cross-domain mapping; distinguish validated transfer of a relationship from superficial vocabulary reuse. Preprint, not treated as settled evidence.
+- *Assessing the Effect of Cross-Domain Mapping on Creativity in Humans and Large Language Models* (2026). [Open preprint](https://arxiv.org/abs/2603.19087). Human and LLM cross-domain mapping; distinguish validated transfer of a relationship from superficial vocabulary reuse. Preprint, not treated as settled evidence.
 
 ### 09 MET — Metacognition
 - Tankelevitch et al. (2024), *The Metacognitive Demands and Opportunities of Generative AI*, CHI. [Free manuscript](https://arxiv.org/abs/2312.10893). Direct theoretical bridge to planning, monitoring, evaluation and control. Distinguish observable interventions from inferred mental processes.
