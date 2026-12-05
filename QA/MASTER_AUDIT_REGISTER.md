@@ -1,36 +1,38 @@
 # QA master audit register
 
-## Branch and scope
-- QA branch: `qa/haot-001`
-- Main has not been merged or changed by this audit.
-- Status: **not release-ready**; acceptance remains pending complete passing automated runs and browser/security evidence.
+## Branch / release gate
+- Branch: `qa/haot-001`; **not merged** to `main`.
+- Release readiness: **blocked** until full reruns pass on all configured platforms and both browser engines, and security acceptance is reviewed.
+- HAOT v1.0 taxonomy remains unchanged. Playwright is a development-only dependency; runtime package dependency count remains zero.
 
-## QA-001 — Repository and installation audit
-- QA branch was created from `main`. The file inventory and installation/demo/test execution state must be recorded only from the actual QA-001 execution report. This API-driven audit session cannot run a shell locally.
-- Follow-up execution is tracked in the computational and browser reports below.
+## QA-001 — Repository and installation
+Execution is recorded only where an Actions log exists; no local shell execution is available through the repository tools in this session. See related reports and workflow ledger below.
 
 ## QA-002 — Computational verification
-- Report: [`MATHEMATICAL_VERIFICATION.md`](MATHEMATICAL_VERIFICATION.md).
-- Commit `ca259b65ecf5ce29af7d5b657e750d06cefbbcb5` added regression assertions. Initial coding-agent execution was unavailable; the test was not claimed passed. It is now included in the repository's Node test glob and awaits Actions verification.
+Report: [`MATHEMATICAL_VERIFICATION.md`](MATHEMATICAL_VERIFICATION.md). Added founding-sample arithmetic, dimension, actor separation, scope, null denominator and parity regression coverage. Earlier run at commit `1936fef05f841ae0640951a1d0399cac00e9f713` did **not** execute all explicit tests across platforms; Windows failed wildcard expansion. Complete cross-platform rerun is pending.
 
 ## QA-003 — Browser acceptance
-- Report: [`BROWSER_ACCEPTANCE_REPORT.md`](BROWSER_ACCEPTANCE_REPORT.md).
-- Commit `555e99dc433a391d492d3af6b09d2e1e2a5d03d2` added Playwright tests as a development-only dependency and a browser workflow.
-- Failed run: [Browser acceptance run 47538080287](https://github.com/sophlaugh/HAOT-explorer/actions/runs/47538080287), commit `555e99dc433a391d492d3af6b09d2e1e2a5d03d2`, conclusion `failure`. Actual job log identifies configuration failure before test execution: `actions/setup-node` with `cache: npm` failed because the repository has no supported dependency lockfile (`package-lock.json`, `npm-shrinkwrap.json`, or `yarn.lock`). Browser test count: **0 executed**.
-- Correction: removed setup-node npm caching because no lockfile is maintained; added `npm test` to browser CI; updated the existing cross-platform workflow to run the full `tests/*.test.cjs` glob, including mathematical regressions.
-- The correction has been committed; new workflow run number/URL and actual test results should be filled after CI completes.
+Report: [`BROWSER_ACCEPTANCE_REPORT.md`](BROWSER_ACCEPTANCE_REPORT.md).
+- Initial browser run [47538080287](https://github.com/sophlaugh/HAOT-explorer/actions/runs/47538080287), commit `555e99dc433a391d492d3af6b09d2e1e2a5d03d2`: failed setup before browser tests due npm cache requiring an absent lockfile (0 tests executed).
+- Run [47538443461](https://github.com/sophlaugh/HAOT-explorer/actions/runs/47538443461), commit `1936fef05f841ae0640951a1d0399cac00e9f713`: actual Playwright outcome **6 passed, 8 failed** (14 total across projects). One real navigation selector defect: branding link targeted `#main` instead of nav's `#analyzer`. Seven mobile failures were browser launch errors: iPhone device config selected WebKit while only Chromium was installed.
+- Corrections committed after that run: exact nav-scoped `a[href="#analyzer"]`; distinct mobile Chromium/WebKit projects; CI installs both engines; adversarial browser content stays inert.
+- Rerun after corrections is pending; no passing claim yet.
 
-## QA-004 — Security and privacy
-- Report: [`SECURITY_AUDIT.md`](SECURITY_AUDIT.md).
-- Current findings are source inspection only. No runtime/fuzz/browser security test is reported passed. Remaining exposures include resource exhaustion under pathological JSON/regex inputs, malformed tree fuzzing, prototype-key tests, symlink/path collision behavior, and network-egress verification.
+## QA-004 — Security/privacy
+Report: [`SECURITY_AUDIT.md`](SECURITY_AUDIT.md). Added automated cases for prototype-like input keys, prompt-injection strings as data, cyclic/broken import ancestry, parser size limit, and existing CLI destination preservation. These tests are not yet executed at the correction commit. No external network or code execution guarantee should be inferred until browser run succeeds.
 
-## Current execution ledger
+## QA-007 — Workflow execution
+- Run [47538443538](https://github.com/sophlaugh/HAOT-explorer/actions/runs/47538443538), commit `1936fef05f841ae0640951a1d0399cac00e9f713`, cross-platform workflow: Windows shell reported `Could not find ... tests\*.test.cjs`; Ubuntu test job log in the browser run recorded **19 tests, 19 passed** before browser tests. `fail-fast` had not been disabled.
+- Run [47538443461](https://github.com/sophlaugh/HAOT-explorer/actions/runs/47538443461), same commit: browser tests recorded 6 passed / 8 failed as detailed above.
+- Remediation in current QA commit: invoke three Node test files explicitly in both npm and CI; add matrix `fail-fast: false`; run Chromium desktop/mobile and WebKit mobile, and install both browser engines; correct navigation selector; increase adversarial security regression coverage.
+- Current correction SHA and resulting Actions run URLs/results must be recorded after the push-triggered runs complete. No current-commit pass count is available yet.
 
-| Check | Commit / workflow | Result |
+| Acceptance area | Last observed actual result | Current status |
 |---|---|---|
-| Existing Node tests at baseline | Run 47538080133, commit `555e99dc433a391d492d3af6b09d2e1e2a5d03d2` | Workflow reported success; it ran the prior CI workflow matrix command, which only named `tests/core.test.cjs`. This does not verify the later mathematical test file or browser suite. |
-| Browser acceptance initial attempt | Run 47538080287, commit `555e99dc433a391d492d3af6b09d2e1e2a5d03d2` | Failed before tests; npm cache demanded absent lockfile. 0 browser tests executed. |
-| Full Node regression tests | New workflow configuration commit | Pending Actions execution; not claimed passed. |
-| Playwright desktop/mobile tests | New workflow configuration commit | Pending Actions execution; not claimed passed. |
-
-Do not treat a workflow configuration change, an Actions trigger, or a successful unrelated job as evidence that the full acceptance criteria pass. Record final counts and log-linked remediation only after inspecting the resulting workflow jobs.
+| Node matrix | Windows wildcard failure; other matrix results require reviewing each job | Fix committed; rerun pending |
+| Node tests | 19/19 pass on Ubuntu in browser workflow before Playwright stage | Added security tests; rerun pending |
+| Browser desktop | Navigation assertion failed; other reported tests passed | Selector fixed; rerun pending |
+| Browser mobile Chromium | Was not actually Chromium; attempted missing WebKit executable | Separate Chromium project configured; rerun pending |
+| Browser mobile WebKit | Missing installed executable | WebKit installation added; rerun pending |
+| Security adversarial tests | Not run on current correction commit | Pending |
+| Merge/release | Not satisfied | Do not merge; not release-ready |

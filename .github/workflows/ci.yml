@@ -5,6 +5,7 @@ permissions:
 jobs:
   test:
     strategy:
+      fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
         node: [20, 22, 24]
@@ -14,5 +15,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node }}
-      - run: node --test tests/*.test.cjs
+      - run: node --test tests/core.test.cjs tests/mathematical.test.cjs tests/security.test.cjs
       - run: node haot.cjs demo --out ci-report.json

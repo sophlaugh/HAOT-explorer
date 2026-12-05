@@ -1,28 +1,16 @@
 # Browser acceptance report (HAOT-QA-003)
 
-## Execution status
+## Execution evidence
 
-**Browser tests have not been executed in this session.** This environment provides repository read/write operations but no shell, Node.js process, live browser, or Playwright runner. No genuine end-to-end pass, desktop/mobile visual result, accessibility audit, or console-clean result is claimed. A GitHub Actions workflow has been added to run the suite on pushes and pull requests using Chromium in desktop and mobile emulation. Its results are pending a workflow run.
+Latest inspected browser workflow run before current corrections: [47538443461](https://github.com/sophlaugh/HAOT-explorer/actions/runs/47538443461), commit `1936fef05f841ae0640951a1d0399cac00e9f713`. The actual log records **6 passed, 8 failed** across desktop and configured mobile project: desktop navigation failed by clicking the brand link `#main` while expecting `#analyzer`; all seven mobile launches failed because iPhone 13 device settings selected WebKit but the workflow installed Chromium only. These are defects in test configuration/selector, not claimed application defects.
 
-## Automation added
+## Corrections
 
-- Playwright is a `devDependency` only; no runtime package dependencies were added. The web application continues to load the shared local JavaScript engine without npm packages.
-- `playwright.config.cjs` starts Python's standard-library HTTP server for `docs/`, and defines desktop Chromium and iPhone 13 viewport/device projects.
-- `tests/browser/acceptance.spec.cjs` covers in-page navigation and landmarks, origin sample analysis, pasted and uploaded JSON, chart/evidence rendering, scope assignment, evidence acceptance, report and annotated-input downloads, invalid JSON feedback, clearing data, transcript markup inertness, viewport overflow, keyboard skip-link access, external requests, and browser console/page errors.
-- `.github/workflows/browser-acceptance.yml` installs the development tool and Chromium in CI and uploads test artifacts on completion.
+- Navigation uses exact `a[href="#analyzer"]` scoped to the main-navigation landmark.
+- Browser projects now explicitly cover desktop Chromium, mobile Chromium, and mobile WebKit. CI installs Chromium and WebKit.
+- The acceptance file exercises navigation, sample loading, chart/proxy/evidence rendering, pasted and uploaded JSON, review/status and scope controls, downloads, invalid JSON, clearing, hostile transcript markup and prompt-like text, viewport overflow, keyboard skip link, and unexpected external requests.
+- Browser console/page errors fail the test. The tests do not represent a complete WCAG conformance audit.
 
-## Defects and limitations
+## Current execution state
 
-No defect has been declared reproducible because the browser application could not be launched here. The test suite is a proposed automated acceptance gate and must itself be verified in Actions before its assertions are treated as reliable. Automated keyboard/landmark checks are not a complete WCAG conformance audit; screen-reader testing, color-contrast review, and manual desktop/mobile interaction remain follow-up work.
-
-## How to execute
-
-With Node.js 20+, Python 3, and npm available:
-
-```sh
-npm install
-npx playwright install chromium
-npm run test:browser
-```
-
-Inspect the `Browser acceptance` workflow run and artifacts. Record the exact workflow URL, commit, test counts, browser version, and any failures here after a real run. Do not mark checks as passed based only on workflow configuration.
+The correction commit has just been pushed to `qa/haot-001`; the Actions workflow runs it triggers are pending inspection. Do not mark the corrected suite passed until run logs show final results for desktop Chromium, mobile Chromium, and mobile WebKit. Playwright remains development-only; no runtime package dependencies were added.
