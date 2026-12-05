@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "Please cite this experimental software and identify the taxonomy and engine versions."
+title: "HAOT Explorer: Human–AI Operator Taxonomy"
+type: software
+authors:
+  - family-names: Laughing
+    given-names: Sophy
+version: 0.1.0
+date-released: 2026-12-05
+repository-code: "https://github.com/sophlaugh/HAOT-explorer"
+license: MIT

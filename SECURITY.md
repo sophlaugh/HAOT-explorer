@@ -1,0 +1,2 @@
+# Security and privacy
+Do not post private transcript data or security exploit details in public issues. Use GitHub's private vulnerability reporting if enabled, otherwise contact the repository maintainer privately through an established channel. The application processes text locally and does not execute imported content. Reports and annotated input may contain sensitive exact excerpts. No data is automatically uploaded.

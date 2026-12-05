@@ -1,0 +1,5 @@
+node_modules/
+report.json
+haot-report*.json
+haot-annotated*.json
+conversations.json
