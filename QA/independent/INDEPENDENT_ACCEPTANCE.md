@@ -55,3 +55,7 @@ The source shows no direct fetch/XHR or executable transcript sink in app.js; lo
 | 21 release | author approval required |
 
 No approval to merge or release has been granted by this report. The independent tests and documentation corrections are isolated from Copilot's branch for subsequent integration and exact-candidate rerun.
+
+### GH-001 corrective specification
+
+IND-02: the engine now applies the same 20 MiB (20 × 1024² UTF-8 bytes) cap to pasted text as to uploaded files and CLI input. Inputs of exactly 20 MiB are accepted if valid JSON; larger inputs are rejected before parsing. The original finding above is retained as historical evidence. Acceptance requires the security, independent fixture and browser regression suites to pass.

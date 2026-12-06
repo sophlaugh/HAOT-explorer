@@ -15,5 +15,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node }}
-      - run: node --test tests/core.test.cjs tests/mathematical.test.cjs tests/security.test.cjs
+      - run: npm test
       - run: node haot.cjs demo --out ci-report.json

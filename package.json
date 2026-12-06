@@ -5,7 +5,7 @@
   "description": "Local-first experimental Human–AI Operator Taxonomy explorer",
   "engines": {"node": ">=20"},
   "scripts": {
-    "test": "node --test tests/core.test.cjs tests/mathematical.test.cjs tests/security.test.cjs",
+    "test": "node --test tests/core.test.cjs tests/mathematical.test.cjs tests/security.test.cjs QA/independent/fixtures.test.cjs",
     "demo": "node haot.cjs demo",
     "test:browser": "playwright test"
   },

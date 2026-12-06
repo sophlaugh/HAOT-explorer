@@ -25,8 +25,28 @@
   const roles = new Set(['user','assistant','system','developer','tool','unknown']);
   const limit = 20*1024*1024;
   function fail(message){throw new Error(message);}
+  // Count UTF-8 bytes without allocating a second copy of potentially large input.
+  // Match TextEncoder/Buffer for surrogate pairs and lone surrogate replacement.
+  function exceedsUtf8Limit(text) {
+    if (text.length > limit) return true;
+    let bytes = 0;
+    for (let i = 0; i < text.length; i++) {
+      const c = text.charCodeAt(i);
+      if (c < 0x80) bytes += 1;
+      else if (c < 0x800) bytes += 2;
+      else if (c >= 0xD800 && c <= 0xDBFF &&
+               i + 1 < text.length &&
+               text.charCodeAt(i + 1) >= 0xDC00 && text.charCodeAt(i + 1) <= 0xDFFF) {
+        bytes += 4;
+        i++;
+      } else bytes += 3;
+      if (bytes > limit) return true;
+    }
+    return false;
+  }
   function parse(text) {
-    if (typeof text !== 'string' || text.length > limit) fail('Input must be JSON text under 20 Mi characters. Split larger exports into smaller files.');
+    if (typeof text !== 'string') fail('Input must be JSON text.');
+    if (exceedsUtf8Limit(text)) fail('Input exceeds 20 MiB (UTF-8 bytes). Split larger exports into smaller files.');
     try {return JSON.parse(text.replace(/^\uFEFF/,''));} catch(e) {fail('Invalid JSON: '+e.message);}
   }
   function normalize(raw) {

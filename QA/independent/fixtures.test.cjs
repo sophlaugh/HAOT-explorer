@@ -42,9 +42,12 @@ test('all twelve exact canonical codes and no composite HAOT trait rank',()=>{
 test('CLI idempotent output and exact founding arithmetic',()=>{
  const root=path.resolve(__dirname,'../..'),run=()=>spawnSync(process.execPath,['haot.cjs','demo'],{cwd:root,encoding:'utf8'});const a=run(),b=run();assert.equal(a.status,0);assert.equal(a.stdout,b.stdout);const p=JSON.parse(a.stdout).sessions[0].cbii_example_marker_proxy;approx(p.weighted,107/300);approx(p.equal,14/45);
 });
-test('parser cap is UTF-16 code units, distinct from UTF-8 bytes',()=>{
- const input=' "'+'é'.repeat(Math.floor(core.limit/2)+100)+'"';assert.ok(input.length<core.limit);assert.ok(Buffer.byteLength(input)>core.limit);assert.equal(typeof core.parse(input),'string');
- assert.throws(()=>core.parse(' '.repeat(core.limit+1)),/20 Mi characters/);
+test('parser cap measures UTF-8 bytes rather than UTF-16 code units',()=>{
+ const input=' "'+'é'.repeat(Math.floor(core.limit/2)+100)+'"';
+ assert.ok(input.length<core.limit);
+ assert.ok(Buffer.byteLength(input)>core.limit);
+ assert.throws(()=>core.parse(input),/20 MiB/i);
+ assert.throws(()=>core.parse(' '.repeat(core.limit+1)),/20 MiB/i);
 });
 test('manual system-role annotation remains ledger-only, not counted as human or AI',()=>{
  const r=core.analyze(wrap(conv('s',[msg('s','system','evidence')],[{message_id:'s',dimension:'EPI',scope:'A',status:'accepted',evidence:'evidence',reviewer:'qa'}])));assert.equal(r.sessions[0].evidence.length,1);assert.equal(dim(r,'EPI').human_accepted,0);assert.equal(dim(r,'EPI').assistant_accepted,0);
