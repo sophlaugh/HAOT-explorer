@@ -1,0 +1,290 @@
+name: HAOT Gate 1
+on:
+  push:
+    branches: [haot/gate1-run]
+env:
+  A_SHA: 6d2efa5266638df6a275e39e708d8284996fd985
+  FIX_BRANCH_HEAD: 6d2efa5266638df6a275e39e708d8284996fd985
+  FIX_COMMIT: 6d2efa5266638df6a275e39e708d8284996fd985
+  NODE_VERSION: "22"
+  B_BRANCH: haot/baseline-b
+jobs:
+  ancestry:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.A_SHA }}
+          fetch-depth: 0
+      - name: Ancestry evidence
+        shell: bash {0}
+        run: |
+          mkdir -p evidence
+          out=evidence/ancestry.txt
+          bad=0
+          { date -u +%FT%TZ; bash --version; jq --version; uname -a; git rev-parse HEAD; } > "$out" 2>&1
+          shallow=$(git rev-parse --is-shallow-repository)
+          echo "shallow=$shallow" >> "$out"
+          [ "$shallow" = false ] || bad=1
+          check() {
+            git cat-file -e "$2^{commit}" >> "$out" 2>&1
+            rc=$?
+            echo "$1 cat-file exit=$rc" >> "$out"
+            [ "$rc" = 0 ] || bad=1
+            git merge-base --is-ancestor "$2" "$A_SHA" >> "$out" 2>&1
+            rc=$?
+            echo "$1 $2 ancestry exit=$rc" >> "$out"
+            [ "$rc" = 0 ] || bad=1
+            git branch -a --contains "$2" >> "$out" 2>&1
+            rc=$?
+            echo "$1 branch contains exit=$rc" >> "$out"
+            [ "$rc" = 0 ] || bad=1
+          }
+          check fix_branch_head "$FIX_BRANCH_HEAD"
+          check fix_commit "$FIX_COMMIT"
+          git log --format='COMMIT %H %ad %s' --date=short -L28,49:docs/core.js >> "$out" 2>&1
+          git log --format='COMMIT %H %ad %s' --date=short -L37,63:tests/security.test.cjs >> "$out" 2>&1
+          cat "$out"
+          exit "$bad"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ancestry
+          path: evidence/
+  lockfile:
+    needs: ancestry
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      sha: ${{ steps.commit.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.A_SHA }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Generate lockfile only
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/gate1"
+          { date -u +%FT%TZ; bash --version; jq --version; uname -a; node -v; npm -v; git rev-parse HEAD; } > "$RUNNER_TEMP/gate1/metadata.txt"
+          test "$(git rev-parse HEAD)" = "$A_SHA"
+          test ! -f package-lock.json
+          rc=0
+          npm install --package-lock-only > "$RUNNER_TEMP/gate1/lockfile.log" 2>&1 || rc=$?
+          echo "$rc" > "$RUNNER_TEMP/gate1/lockfile.exitcode"
+          cat "$RUNNER_TEMP/gate1/lockfile.log"
+          test "$rc" = 0
+          test "$(git status --porcelain)" = "?? package-lock.json"
+      - name: Commit Baseline B
+        id: commit
+        shell: bash
+        run: |
+          git config user.name "haot-gate1[bot]"
+          git config user.email "haot-gate1@users.noreply.github.com"
+          git checkout -b "$B_BRANCH"
+          git add package-lock.json
+          git commit -m "HAOT Baseline B: add package-lock.json (lockfile only)"
+          rc=0
+          git push origin "$B_BRANCH" > "$RUNNER_TEMP/gate1/push.log" 2>&1 || rc=$?
+          echo "$rc" > "$RUNNER_TEMP/gate1/push.exitcode"
+          cat "$RUNNER_TEMP/gate1/push.log"
+          test "$rc" = 0
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          git rev-parse HEAD > "$RUNNER_TEMP/gate1/baseline-b.txt"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lockfile
+          path: ${{ runner.temp }}/gate1/
+  verify:
+    needs: [ancestry, lockfile]
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        node: [20, 22, 24]
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: read
+    env:
+      BASELINE_B_SHA: ${{ needs.lockfile.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.lockfile.outputs.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Gate 1 acceptance
+        shell: bash {0}
+        run: |
+          mkdir -p evidence
+          R=evidence/steps.tsv
+          printf 'step\tcommand\texit_code\n' > "$R"
+          run() {
+            local name="$1"; shift
+            "$@" > "evidence/$name.log" 2>&1
+            local rc=$?
+            printf '%s\t%s\t%s\n' "$name" "$*" "$rc" >> "$R"
+            cat "evidence/$name.log"
+            if [ "$rc" != 0 ]; then exit "$rc"; fi
+          }
+          {
+            echo "date_utc=$(date -u +%FT%TZ)"
+            echo "baseline_b_sha=$BASELINE_B_SHA"
+            echo "baseline_a_sha=$A_SHA"
+            echo "workflow_ref=$GITHUB_WORKFLOW_REF"
+            echo "workflow_commit=$GITHUB_WORKFLOW_SHA"
+            echo "run_url=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            echo "runner=$RUNNER_OS"
+            echo "physical_ios_safari=Not performed"
+            echo "lockfile_diff_vs_A=historical resolved versions unknown"
+          } > evidence/metadata.txt
+          run bash_version bash --version
+          run jq_version jq --version
+          run uname uname -a
+          run node_version node -v
+          run npm_version npm -v
+          run head_before git rev-parse HEAD
+          run assert_before test "$(git rev-parse HEAD)" = "$BASELINE_B_SHA"
+          run npm_ci npm ci
+          run lockfile_unchanged git diff --exit-code HEAD -- package-lock.json
+          run assert_after test "$(git rev-parse HEAD)" = "$BASELINE_B_SHA"
+          npm audit --json > evidence/audit.json 2> evidence/audit.stderr
+          rc=$?
+          echo "$rc" > evidence/audit.exitcode
+          printf 'audit\tnpm audit --json\t%s\n' "$rc" >> "$R"
+          jq '.metadata.vulnerabilities' evidence/audit.json > evidence/audit-severity.json 2>/dev/null
+          run direct_deps npm ls --depth=0 --json
+          run npm_test npm test
+          grep -E '^# (tests|suites|pass|fail|cancelled|skipped|todo)' evidence/npm_test.log > evidence/node-counts.txt
+          run cli_demo node haot.cjs demo --out ci-report.json
+          exit 0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: matrix-${{ matrix.os }}-node-${{ matrix.node }}
+          path: evidence/
+  browser:
+    needs: [ancestry, lockfile]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      BASELINE_B_SHA: ${{ needs.lockfile.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.lockfile.outputs.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Gate 1 acceptance
+        shell: bash {0}
+        run: |
+          mkdir -p evidence
+          R=evidence/steps.tsv
+          printf 'step\tcommand\texit_code\n' > "$R"
+          run() {
+            local name="$1"; shift
+            "$@" > "evidence/$name.log" 2>&1
+            local rc=$?
+            printf '%s\t%s\t%s\n' "$name" "$*" "$rc" >> "$R"
+            cat "evidence/$name.log"
+            if [ "$rc" != 0 ]; then exit "$rc"; fi
+          }
+          {
+            echo "date_utc=$(date -u +%FT%TZ)"
+            echo "baseline_b_sha=$BASELINE_B_SHA"
+            echo "baseline_a_sha=$A_SHA"
+            echo "workflow_ref=$GITHUB_WORKFLOW_REF"
+            echo "workflow_commit=$GITHUB_WORKFLOW_SHA"
+            echo "run_url=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            echo "runner=$RUNNER_OS"
+            echo "physical_ios_safari=Not performed"
+            echo "lockfile_diff_vs_A=historical resolved versions unknown"
+          } > evidence/metadata.txt
+          run bash_version bash --version
+          run jq_version jq --version
+          run uname uname -a
+          run node_version node -v
+          run npm_version npm -v
+          run python_version python --version
+          run head_before git rev-parse HEAD
+          run assert_before test "$(git rev-parse HEAD)" = "$BASELINE_B_SHA"
+          run npm_ci npm ci
+          run lockfile_unchanged git diff --exit-code HEAD -- package-lock.json
+          run assert_after test "$(git rev-parse HEAD)" = "$BASELINE_B_SHA"
+          npm audit --json > evidence/audit.json 2> evidence/audit.stderr
+          rc=$?
+          echo "$rc" > evidence/audit.exitcode
+          printf 'audit\tnpm audit --json\t%s\n' "$rc" >> "$R"
+          jq '.metadata.vulnerabilities' evidence/audit.json > evidence/audit-severity.json 2>/dev/null
+          run direct_deps npm ls --depth=0 --json
+          run npm_test npm test
+          grep -E '^# (tests|suites|pass|fail|cancelled|skipped|todo)' evidence/npm_test.log > evidence/node-counts.txt
+          run playwright_version npx --no-install playwright --version
+          run playwright_install npx playwright install --with-deps chromium webkit
+          run browser_tests npm run test:browser
+          grep -E '[0-9]+ (passed|failed|skipped|flaky)' evidence/browser_tests.log > evidence/browser-counts.txt
+          exit 0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser
+          path: evidence/
+  consolidate:
+    if: always()
+    needs: [ancestry, lockfile, verify, browser]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: collected
+      - name: Consolidate evidence
+        shell: bash
+        env:
+          ANCESTRY_RESULT: ${{ needs.ancestry.result }}
+          LOCKFILE_RESULT: ${{ needs.lockfile.result }}
+          MATRIX_RESULT: ${{ needs.verify.result }}
+          BROWSER_RESULT: ${{ needs.browser.result }}
+          BASELINE_B_SHA: ${{ needs.lockfile.outputs.sha }}
+        run: |
+          {
+            echo "HAOT-G1-001"
+            date -u +%FT%TZ
+            bash --version
+            jq --version
+            uname -a
+            echo "Baseline A=$A_SHA"
+            echo "Baseline B=$BASELINE_B_SHA"
+            echo "workflow_ref=$GITHUB_WORKFLOW_REF"
+            echo "workflow_commit=$GITHUB_WORKFLOW_SHA"
+            echo "run_url=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            echo "ancestry=$ANCESTRY_RESULT lockfile=$LOCKFILE_RESULT matrix=$MATRIX_RESULT browser=$BROWSER_RESULT"
+            echo "Physical iOS Safari: Not performed; WebKit emulated"
+            echo "CI installation: npm ci only in verify and browser jobs"
+            find collected -type f | sort | while IFS= read -r f; do
+              printf '\n--- %s ---\n' "$f"
+              cat "$f"
+            done
+            echo "Disposition: pending raw evidence review"
+          } > HAOT-G1-001.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: haot-g1-001-evidence
+          path: HAOT-G1-001.txt
